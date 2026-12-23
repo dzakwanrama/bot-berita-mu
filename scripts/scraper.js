@@ -58,6 +58,62 @@ async function fetchTextSafe(url, timeoutMs = 9000) {
   }
 }
 
+async function decodeGoogleNewsUrl(url) {
+  if (!url.includes("news.google.com/")) return url;
+  try {
+    const idMatch = url.match(/\/articles\/([^/?]+)/);
+    if (!idMatch) return url;
+    const articleId = idMatch[1];
+
+    const html = await fetchTextSafe(`https://news.google.com/articles/${articleId}`, 8000);
+    if (!html) return url;
+
+    const sgMatch = html.match(/data-n-a-sg=["']([^"']+)["']/);
+    const tsMatch = html.match(/data-n-a-ts=["']([^"']+)["']/);
+    if (!sgMatch || !tsMatch) return url;
+
+    const payload = [
+      "garturlreq",
+      [
+        ["X", "X", ["X", "X"], null, null, 1, 1, "US:en", null, 1, null, null, null, null, null, 0, 1],
+        "X",
+        "X",
+        1,
+        [1, 1, 1],
+        1,
+        1,
+        null,
+        0,
+        0,
+        null,
+        0
+      ],
+      articleId,
+      Number(tsMatch[1]),
+      sgMatch[1]
+    ];
+
+    const body = `f.req=${encodeURIComponent(JSON.stringify([[["Fbv4je", JSON.stringify(payload)]]]))}`;
+    const res = await fetch("https://news.google.com/_/DotsSplashUi/data/batchexecute", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0"
+      },
+      body,
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!res.ok) return url;
+
+    const text = await res.text();
+    const resMatch = text.match(/garturlres[\\",]+(https?:\/\/[^"\\]+)/);
+    if (resMatch && resMatch[1]) {
+      return resMatch[1].replace(/\\u003d/g, "=").replace(/\\u0026/g, "&");
+    }
+  } catch {}
+  return url;
+}
+
 async function fetchOgImage(url) {
   const html = await fetchTextSafe(url, 7500);
   if (!html) return "";
@@ -129,7 +185,8 @@ async function main() {
       seen.add(key);
       countCat++;
 
-      const image = await fetchOgImage(e.link);
+      const realUrl = await decodeGoogleNewsUrl(e.link);
+      const image = await fetchOgImage(realUrl);
       const ai = await runGemini(cleanTitle, e.source, feedCfg.cat);
       const hl1 = (ai?.hl1 || cleanTitle).replace(/:/g, "");
       const hl2 = (ai?.hl2 || `Update ${feedCfg.cat.toLowerCase()} dari ${e.source}`).replace(/:/g, "");
@@ -144,7 +201,7 @@ async function main() {
         category: feedCfg.cat,
         score: image ? 7 : 5,
         lang: "ID",
-        url: e.link,
+        url: realUrl,
         image
       });
     }
