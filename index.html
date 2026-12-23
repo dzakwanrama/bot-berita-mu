@@ -1,1 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MU Newsroom — @mahasiswaumum.id</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="mu-nav">
+    <div class="mu-brand-wrap">
+      <img src="logo.png" alt="MU" class="mu-nav-logo" onerror="this.style.display='none'" />
+      <div class="mu-wordmark">
+        <span class="mu-wordmark-main">MAHASISWA UMUM</span>
+        <span class="mu-wordmark-sub">Newsroom · @mahasiswaumum.id</span>
+      </div>
+    </div>
+    <nav class="mu-nav-right">
+      <a href="fakta.html" class="mu-btn-light">Fakta Harian →</a>
+      <span id="last-updated" class="mu-tag">Memuat...</span>
+    </nav>
+  </header>
 
+  <main class="container">
+    <!-- Toolbar Filter di Atas -->
+    <section class="toolbar">
+      <div class="filter-pills" id="category-filters">
+        <button class="pill active" data-cat="SEMUA">SEMUA</button>
+        <button class="pill" data-cat="KAMPUS">KAMPUS</button>
+        <button class="pill" data-cat="BENCANA">BENCANA</button>
+        <button class="pill" data-cat="MUSIK">MUSIK</button>
+        <button class="pill" data-cat="ANIME">ANIME</button>
+        <button class="pill" data-cat="K-POP & POP">K-POP & POP</button>
+      </div>
+
+      <div class="toolbar-right">
+        <input type="text" id="search-input" placeholder="Cari berita atau media..." />
+        <select id="view-mode">
+          <option value="detail">2 Kolom (Detail)</option>
+          <option value="feed">3 Kolom (Feed IG)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Grid Kartu Berita -->
+    <section id="news-grid" class="news-grid detail-mode"></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
