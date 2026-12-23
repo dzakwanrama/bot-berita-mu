@@ -1,1 +1,17 @@
-
+{
+  "updatedAt": "23/12/2026 11:20",
+  "items": [
+    {
+      "title": "Contoh judul berita kampus",
+      "headline": "Contoh headline berita kampus hari ini",
+      "headlineAlt": "Alternatif headline berita kampus",
+      "caption": "Contoh caption IG...",
+      "source": "Kompas",
+      "category": "KAMPUS",
+      "score": 6,
+      "lang": "ID",
+      "url": "https://example.com",
+      "image": ""
+    }
+  ]
+}
