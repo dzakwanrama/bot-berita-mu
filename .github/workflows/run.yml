@@ -14,16 +14,21 @@ jobs:
   run-scraper:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Ambil kode repo
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
+
       - name: Jalankan scraper JS
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NTFY_TOPIC: mu-newsroom-dzakwan-2026
         run: node scripts/scraper.js
-      - name: Commit data/news.json
+
+      - name: Simpan hasil ke data/news.json
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
