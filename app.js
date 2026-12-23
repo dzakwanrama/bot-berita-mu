@@ -49,6 +49,7 @@ function renderNews() {
       const waText = encodeURIComponent(
         `*${check}[MU NEWSROOM - ${item.category}]*\n\n${item.headline}\nSumber: ${item.source}\nLink: ${item.url}\n\n${item.caption}`
       );
+      const thText = encodeURIComponent(item.threadsText || `${item.headline}\n\n${item.url}`);
       const imgSearch = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(item.title || "")}`;
 
       return `
@@ -80,6 +81,7 @@ function renderNews() {
           <div class="alt-hl"><span>Headline Alternatif</span>${item.headlineAlt || "-"}</div>
           <div class="actions">
             <a class="btn btn-primary" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">Kirim WA ↗</a>
+            <a class="btn" href="https://www.threads.net/intent/post?text=${thText}" target="_blank" rel="noopener">Threads ↗</a>
             <a class="btn" href="${item.url}" target="_blank" rel="noopener">Artikel ↗</a>
             ${item.image ? `<a class="btn" href="${item.image}" target="_blank" rel="noopener">Buka Gambar</a>` : ""}
             <a class="btn" href="${imgSearch}" target="_blank" rel="noopener">Cari Foto ↗</a>
