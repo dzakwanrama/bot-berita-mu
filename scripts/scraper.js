@@ -60,24 +60,61 @@ async function fetchTextSafe(url, timeoutMs = 9000) {
   }
 }
 
-function extractGoogleArticleId(url) {
-  const m = url.match(/\/articles\/([A-Za-z0-9_-]+)/);
-  return m ? m[1] : "";
-}
+// --- DECODER GOOGLE NEWS DARI PERBAIKAN TEMANMU ---
+async function decodeGoogleNewsUrl(url) {
+  if (!url.includes("news.google.com/")) return url;
+  try {
+    const idMatch = url.match(/\/articles\/([^/?]+)/);
+    if (!idMatch) return url;
+    const articleId = idMatch[1];
 
-async function resolveArticleUrl(rssLink) {
-  const id = extractGoogleArticleId(rssLink);
-  if (id) {
-    try {
-      const res = await fetch(`https://news.google.com/rss/articles/${id}`, {
-        redirect: "follow",
-        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0" },
-        signal: AbortSignal.timeout(8000)
-      });
-      if (res.url && !res.url.includes("news.google.com")) return res.url;
-    } catch {}
-  }
-  return rssLink;
+    const html = await fetchTextSafe(`https://news.google.com/articles/${articleId}`, 8000);
+    if (!html) return url;
+
+    const sgMatch = html.match(/data-n-a-sg=["']([^"']+)["']/);
+    const tsMatch = html.match(/data-n-a-ts=["']([^"']+)["']/);
+    if (!sgMatch || !tsMatch) return url;
+
+    const payload = [
+      "garturlreq",
+      [
+        ["X", "X", ["X", "X"], null, null, 1, 1, "US:en", null, 1, null, null, null, null, null, 0, 1],
+        "X",
+        "X",
+        1,
+        [1, 1, 1],
+        1,
+        1,
+        null,
+        0,
+        0,
+        null,
+        0
+      ],
+      articleId,
+      Number(tsMatch[1]),
+      sgMatch[1]
+    ];
+
+    const body = `f.req=${encodeURIComponent(JSON.stringify([[["Fbv4je", JSON.stringify(payload)]]]))}`;
+    const res = await fetch("https://news.google.com/_/DotsSplashUi/data/batchexecute", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0"
+      },
+      body,
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!res.ok) return url;
+
+    const text = await res.text();
+    const resMatch = text.match(/garturlres[\\",]+(https?:\/\/[^"\\]+)/);
+    if (resMatch && resMatch[1]) {
+      return resMatch[1].replace(/\\u003d/g, "=").replace(/\\u0026/g, "&");
+    }
+  } catch {}
+  return url;
 }
 
 async function fetchOgImage(url) {
@@ -162,7 +199,33 @@ function makeThreadsText(headline, summary, source, url) {
   const maxSummary = Math.max(0, 460 - headline.length - source.length - url.length);
   return `${headline}\n\n${summary.slice(0, maxSummary)}...\n\nSumber: ${source}\n${url}`;
 }
-    // Tunggu 5 detik agar container selesai diproses oleh server Meta
+
+async function postToThreads(text) {
+  if (!THREADS_USER_ID.trim() || !THREADS_ACCESS_TOKEN.trim()) {
+    console.log("Threads token belum diatur, melewati auto-post Threads.");
+    return false;
+  }
+  try {
+    const createRes = await fetch(
+      `https://graph.threads.net/v1.0/${THREADS_USER_ID.trim()}/threads`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          media_type: "TEXT",
+          text: text,
+          access_token: THREADS_ACCESS_TOKEN.trim()
+        }),
+        signal: AbortSignal.timeout(15000)
+      }
+    );
+    const createData = await createRes.json();
+    if (!createData.id) {
+      console.log("Gagal buat container Threads:", JSON.stringify(createData));
+      return false;
+    }
+
+    // Jeda 5 detik agar container selesai diproses oleh server Meta
     await new Promise((r) => setTimeout(r, 5000));
 
     const pubRes = await fetch(
@@ -185,29 +248,6 @@ function makeThreadsText(headline, summary, source, url) {
       console.log("Gagal publish Threads:", JSON.stringify(pubData));
       return false;
     }
-
-    );
-    const createData = await createRes.json();
-    if (!createData.id) {
-      console.log("Gagal buat container Threads:", createData);
-      return false;
-    }
-
-    const pubRes = await fetch(
-      `https://graph.threads.net/v1.0/${THREADS_USER_ID.trim()}/threads_publish`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          creation_id: createData.id,
-          access_token: THREADS_ACCESS_TOKEN.trim()
-        }),
-        signal: AbortSignal.timeout(15000)
-      }
-    );
-    const pubData = await pubRes.json();
-    console.log("Auto-post Threads sukses! ID:", pubData.id);
-    return Boolean(pubData.id);
   } catch (err) {
     console.log("Error Threads API:", err.message);
     return false;
@@ -245,7 +285,7 @@ async function main() {
 
   for (let i = 0; i < candidates.length; i++) {
     const c = candidates[i];
-    const realUrl = await resolveArticleUrl(c.link);
+    const realUrl = await decodeGoogleNewsUrl(c.link);
     const ogUrl = await fetchOgImage(realUrl);
     const localThumb = await saveThumbLocally(ogUrl, i, thumbsDir);
     if (localThumb) savedThumbs++;
@@ -264,7 +304,7 @@ async function main() {
       threadsText,
       source: c.source,
       category: c.category,
-      score: localThumb ? 7 : 5,
+      score: localThumb || ogUrl ? 7 : 5,
       lang: "ID",
       url: realUrl,
       image: localThumb || ogUrl || ""
