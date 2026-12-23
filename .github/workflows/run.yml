@@ -22,16 +22,18 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Jalankan scraper JS
+      - name: Jalankan scraper JS & Auto-Post Threads
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NTFY_TOPIC: mu-newsroom-dzakwan-2026
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
         run: node scripts/scraper.js
 
-      - name: Simpan hasil ke data/news.json
+      - name: Simpan hasil ke data/news.json dan thumbnails
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add data/news.json
-          git commit -m "chore: update news.json" || exit 0
+          git add data/news.json data/thumbs
+          git commit -m "chore: update news and thumbs" || exit 0
           git push
