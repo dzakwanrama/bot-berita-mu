@@ -162,25 +162,30 @@ function makeThreadsText(headline, summary, source, url) {
   const maxSummary = Math.max(0, 460 - headline.length - source.length - url.length);
   return `${headline}\n\n${summary.slice(0, maxSummary)}...\n\nSumber: ${source}\n${url}`;
 }
+    // Tunggu 5 detik agar container selesai diproses oleh server Meta
+    await new Promise((r) => setTimeout(r, 5000));
 
-async function postToThreads(text) {
-  if (!THREADS_USER_ID.trim() || !THREADS_ACCESS_TOKEN.trim()) {
-    console.log("Threads token belum diatur, melewati auto-post Threads.");
-    return false;
-  }
-  try {
-    const createRes = await fetch(
-      `https://graph.threads.net/v1.0/${THREADS_USER_ID.trim()}/threads`,
+    const pubRes = await fetch(
+      `https://graph.threads.net/v1.0/${THREADS_USER_ID.trim()}/threads_publish`,
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({
-          media_type: "TEXT",
-          text: text,
+          creation_id: createData.id,
           access_token: THREADS_ACCESS_TOKEN.trim()
         }),
         signal: AbortSignal.timeout(15000)
       }
+    );
+    const pubData = await pubRes.json();
+    if (pubData.id) {
+      console.log("Auto-post Threads sukses! ID:", pubData.id);
+      return true;
+    } else {
+      console.log("Gagal publish Threads:", JSON.stringify(pubData));
+      return false;
+    }
+
     );
     const createData = await createRes.json();
     if (!createData.id) {
