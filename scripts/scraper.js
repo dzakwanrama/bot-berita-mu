@@ -3,6 +3,8 @@ const path = require("path");
 
 const NTFY_TOPIC = process.env.NTFY_TOPIC || "mu-newsroom-dzakwan-2026";
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
+const THREADS_USER_ID = process.env.THREADS_USER_ID || "";
+const THREADS_ACCESS_TOKEN = process.env.THREADS_ACCESS_TOKEN || "";
 
 const TOPIC_FEEDS = [
   { cat: "KAMPUS", q: "mahasiswa OR kampus OR UKT OR beasiswa OR Kemdiktisaintek" },
@@ -58,60 +60,24 @@ async function fetchTextSafe(url, timeoutMs = 9000) {
   }
 }
 
-async function decodeGoogleNewsUrl(url) {
-  if (!url.includes("news.google.com/")) return url;
-  try {
-    const idMatch = url.match(/\/articles\/([^/?]+)/);
-    if (!idMatch) return url;
-    const articleId = idMatch[1];
+function extractGoogleArticleId(url) {
+  const m = url.match(/\/articles\/([A-Za-z0-9_-]+)/);
+  return m ? m[1] : "";
+}
 
-    const html = await fetchTextSafe(`https://news.google.com/articles/${articleId}`, 8000);
-    if (!html) return url;
-
-    const sgMatch = html.match(/data-n-a-sg=["']([^"']+)["']/);
-    const tsMatch = html.match(/data-n-a-ts=["']([^"']+)["']/);
-    if (!sgMatch || !tsMatch) return url;
-
-    const payload = [
-      "garturlreq",
-      [
-        ["X", "X", ["X", "X"], null, null, 1, 1, "US:en", null, 1, null, null, null, null, null, 0, 1],
-        "X",
-        "X",
-        1,
-        [1, 1, 1],
-        1,
-        1,
-        null,
-        0,
-        0,
-        null,
-        0
-      ],
-      articleId,
-      Number(tsMatch[1]),
-      sgMatch[1]
-    ];
-
-    const body = `f.req=${encodeURIComponent(JSON.stringify([[["Fbv4je", JSON.stringify(payload)]]]))}`;
-    const res = await fetch("https://news.google.com/_/DotsSplashUi/data/batchexecute", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0"
-      },
-      body,
-      signal: AbortSignal.timeout(8000)
-    });
-    if (!res.ok) return url;
-
-    const text = await res.text();
-    const resMatch = text.match(/garturlres[\\",]+(https?:\/\/[^"\\]+)/);
-    if (resMatch && resMatch[1]) {
-      return resMatch[1].replace(/\\u003d/g, "=").replace(/\\u0026/g, "&");
-    }
-  } catch {}
-  return url;
+async function resolveArticleUrl(rssLink) {
+  const id = extractGoogleArticleId(rssLink);
+  if (id) {
+    try {
+      const res = await fetch(`https://news.google.com/rss/articles/${id}`, {
+        redirect: "follow",
+        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0" },
+        signal: AbortSignal.timeout(8000)
+      });
+      if (res.url && !res.url.includes("news.google.com")) return res.url;
+    } catch {}
+  }
+  return rssLink;
 }
 
 async function fetchOgImage(url) {
@@ -129,6 +95,31 @@ async function fetchOgImage(url) {
       return "";
     }
     return full;
+  } catch {
+    return "";
+  }
+}
+
+async function saveThumbLocally(imgUrl, index, thumbsDir) {
+  if (!imgUrl) return "";
+  try {
+    const res = await fetch(imgUrl, {
+      redirect: "follow",
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0",
+        "Referer": new URL(imgUrl).origin + "/"
+      },
+      signal: AbortSignal.timeout(9000)
+    });
+    if (!res.ok) return "";
+    const ctype = (res.headers.get("content-type") || "").toLowerCase();
+    if (!ctype.startsWith("image/")) return "";
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 2000 || buf.length > 2_500_000) return "";
+    const ext = ctype.includes("png") ? "png" : ctype.includes("webp") ? "webp" : "jpg";
+    const filename = `item_${index}.${ext}`;
+    fs.writeFileSync(path.join(thumbsDir, filename), buf);
+    return `data/thumbs/${filename}`;
   } catch {
     return "";
   }
@@ -165,8 +156,65 @@ Baris 3: Ringkasan 2 kalimat untuk caption IG`;
   return null;
 }
 
+function makeThreadsText(headline, summary, source, url) {
+  const base = `${headline}\n\n${summary}\n\nSumber: ${source}\n${url}`;
+  if (base.length <= 490) return base;
+  const maxSummary = Math.max(0, 460 - headline.length - source.length - url.length);
+  return `${headline}\n\n${summary.slice(0, maxSummary)}...\n\nSumber: ${source}\n${url}`;
+}
+
+async function postToThreads(text) {
+  if (!THREADS_USER_ID.trim() || !THREADS_ACCESS_TOKEN.trim()) {
+    console.log("Threads token belum diatur, melewati auto-post Threads.");
+    return false;
+  }
+  try {
+    const createRes = await fetch(
+      `https://graph.threads.net/v1.0/${THREADS_USER_ID.trim()}/threads`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          media_type: "TEXT",
+          text: text,
+          access_token: THREADS_ACCESS_TOKEN.trim()
+        }),
+        signal: AbortSignal.timeout(15000)
+      }
+    );
+    const createData = await createRes.json();
+    if (!createData.id) {
+      console.log("Gagal buat container Threads:", createData);
+      return false;
+    }
+
+    const pubRes = await fetch(
+      `https://graph.threads.net/v1.0/${THREADS_USER_ID.trim()}/threads_publish`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          creation_id: createData.id,
+          access_token: THREADS_ACCESS_TOKEN.trim()
+        }),
+        signal: AbortSignal.timeout(15000)
+      }
+    );
+    const pubData = await pubRes.json();
+    console.log("Auto-post Threads sukses! ID:", pubData.id);
+    return Boolean(pubData.id);
+  } catch (err) {
+    console.log("Error Threads API:", err.message);
+    return false;
+  }
+}
+
 async function main() {
-  const results = [];
+  const dataDir = path.join(process.cwd(), "data");
+  const thumbsDir = path.join(dataDir, "thumbs");
+  fs.mkdirSync(thumbsDir, { recursive: true });
+
+  const candidates = [];
   const seen = new Set();
 
   for (const feedCfg of TOPIC_FEEDS) {
@@ -181,34 +229,43 @@ async function main() {
       const key = cleanTitle.toLowerCase();
       if (seen.has(key)) continue;
       if (BLACKLIST.some((b) => key.includes(b))) continue;
-
       seen.add(key);
       countCat++;
-
-      const realUrl = await decodeGoogleNewsUrl(e.link);
-      const image = await fetchOgImage(realUrl);
-      const ai = await runGemini(cleanTitle, e.source, feedCfg.cat);
-      const hl1 = (ai?.hl1 || cleanTitle).replace(/:/g, "");
-      const hl2 = (ai?.hl2 || `Update ${feedCfg.cat.toLowerCase()} dari ${e.source}`).replace(/:/g, "");
-      const summary = (ai?.summary || `Dilansir dari ${e.source}, kabar ini sedang ramai dibahas.`).replace(/:/g, "");
-
-      results.push({
-        title: cleanTitle,
-        headline: hl1,
-        headlineAlt: hl2,
-        caption: `${hl1}\n\n${summary}\n\nSumber ${e.source}\nFollow @mahasiswaumum.id buat update berita dan pop culture terbaru.\n\n#mahasiswaumum #${feedCfg.cat.toLowerCase().replace(/[^a-z]/g, "")} #beritahariini`,
-        source: e.source,
-        category: feedCfg.cat,
-        score: image ? 7 : 5,
-        lang: "ID",
-        url: realUrl,
-        image
-      });
+      candidates.push({ ...e, cleanTitle, category: feedCfg.cat });
     }
   }
 
-  const dataDir = path.join(process.cwd(), "data");
-  fs.mkdirSync(dataDir, { recursive: true });
+  const results = [];
+  let savedThumbs = 0;
+
+  for (let i = 0; i < candidates.length; i++) {
+    const c = candidates[i];
+    const realUrl = await resolveArticleUrl(c.link);
+    const ogUrl = await fetchOgImage(realUrl);
+    const localThumb = await saveThumbLocally(ogUrl, i, thumbsDir);
+    if (localThumb) savedThumbs++;
+
+    const ai = await runGemini(c.cleanTitle, c.source, c.category);
+    const hl1 = (ai?.hl1 || c.cleanTitle).replace(/:/g, "");
+    const hl2 = (ai?.hl2 || `Update ${c.category.toLowerCase()} dari ${c.source}`).replace(/:/g, "");
+    const summary = (ai?.summary || `Dilansir dari ${c.source}, kabar ini sedang ramai dibahas.`).replace(/:/g, "");
+    const threadsText = makeThreadsText(hl1, summary, c.source, realUrl);
+
+    results.push({
+      title: c.cleanTitle,
+      headline: hl1,
+      headlineAlt: hl2,
+      caption: `${hl1}\n\n${summary}\n\nSumber ${c.source}\nFollow @mahasiswaumum.id buat update berita dan pop culture terbaru.\n\n#mahasiswaumum #${c.category.toLowerCase().replace(/[^a-z]/g, "")} #beritahariini`,
+      threadsText,
+      source: c.source,
+      category: c.category,
+      score: localThumb ? 7 : 5,
+      lang: "ID",
+      url: realUrl,
+      image: localThumb || ogUrl || ""
+    });
+  }
+
   const outPath = path.join(dataDir, "news.json");
   const nowWIB = new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
 
@@ -222,6 +279,12 @@ async function main() {
   const finalItems = results.length ? results : existingItems;
   fs.writeFileSync(outPath, JSON.stringify({ updatedAt: nowWIB, items: finalItems }, null, 2));
 
+  // Auto-post 1 berita teratas ke Threads
+  if (results[0]) {
+    await postToThreads(results[0].threadsText);
+  }
+
+  // Kirim notifikasi ke ntfy
   if (results[0] && NTFY_TOPIC.trim()) {
     try {
       const safeTitle = `[MU Newsroom] ${results.length} Berita`.replace(/[^\x20-\x7E]/g, "");
@@ -238,7 +301,7 @@ async function main() {
     } catch {}
   }
 
-  console.log(`Selesai! ${results.length} berita baru (total: ${finalItems.length})`);
+  console.log(`Selesai! ${results.length} berita, ${savedThumbs} thumbnail tersimpan di data/thumbs/`);
 }
 
 main();
