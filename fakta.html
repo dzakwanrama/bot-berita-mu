@@ -1,1 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fakta Harian — MU Newsroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="mu-nav">
+    <div class="mu-brand-wrap">
+      <img src="logo.png" alt="MU" class="mu-nav-logo" onerror="this.style.display='none'" />
+      <div class="mu-wordmark">
+        <span class="mu-wordmark-main">FAKTA HARIAN</span>
+        <span class="mu-wordmark-sub">1 Hari 1 Fakta · @mahasiswaumum.id</span>
+      </div>
+    </div>
+    <nav class="mu-nav-right">
+      <a href="index.html" class="mu-btn-light">← Kembali ke Newsroom</a>
+    </nav>
+  </header>
 
+  <main class="container">
+    <article class="card" style="max-width:760px;margin:1.5rem auto;padding:1.5rem;">
+      <div class="meta-row">
+        <span class="chip" id="fact-cat">SAINS & KAMPUS</span>
+      </div>
+      <h1 id="fact-title" style="font-size:1.4rem;margin-bottom:0.75rem;">Memuat fakta...</h1>
+      <p id="fact-body" style="color:#D4D4D8;line-height:1.65;margin-bottom:1rem;"></p>
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-next-fact">Acak Fakta Lain</button>
+        <button class="btn" id="btn-copy-fact">Copy Caption IG</button>
+      </div>
+      <textarea id="fact-caption" class="caption-box" style="height:170px;"></textarea>
+    </article>
+  </main>
+
+  <script>
+    const FACTS = [
+      ["Sains & Kampus", "Otak tetap butuh energi meski kamu duduk diam", "Saat mikir keras ngerjain tugas atau skripsi, otak tetap memakai porsi energi yang besar. Wajar kalau habis belajar terasa lapar."],
+      ["Musik", "Efek earworm sering muncul pas lagi santai", "Lagu yang nyangkut di kepala sering muncul saat otak tidak fokus ke satu tugas berat, misalnya pas mandi atau mau tidur."],
+      ["Pop Culture", "Studio Ghibli terkenal tegas soal potongan film", "Di balik layar industri film, Studio Ghibli punya reputasi kuat menjaga keutuhan cerita dan visual karya mereka."],
+      ["Kampus", "Mencatat dengan tangan bantu daya ingat", "Menulis ulang poin kuliah dengan bahasa sendiri sering membuat konsep lebih gampang diingat dibanding sekadar menyalin mentah."]
+    ];
+    let idx = new Date().getDate() % FACTS.length;
+
+    function renderFact() {
+      const [cat, title, body] = FACTS[idx];
+      document.getElementById("fact-cat").textContent = cat;
+      document.getElementById("fact-title").textContent = title;
+      document.getElementById("fact-body").textContent = body;
+      document.getElementById("fact-caption").value =
+        `${title}\n\n${body}\n\nFollow @mahasiswaumum.id buat fakta & berita seru tiap hari.\n\n#mahasiswaumum #faktamenarik #beritahariini`;
+    }
+
+    document.getElementById("btn-next-fact").addEventListener("click", () => {
+      idx = (idx + 1) % FACTS.length;
+      renderFact();
+    });
+    document.getElementById("btn-copy-fact").addEventListener("click", (e) => {
+      navigator.clipboard.writeText(document.getElementById("fact-caption").value);
+      e.target.textContent = "Tersalin ✓";
+      setTimeout(() => (e.target.textContent = "Copy Caption IG"), 1500);
+    });
+    renderFact();
+  </script>
+</body>
+</html>
