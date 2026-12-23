@@ -54,7 +54,7 @@ function renderNews() {
       return `
       <article class="card">
         <div class="ig-preview">
-          ${item.image ? `<img src="${item.image}" referrerpolicy="no-referrer" alt="preview" />` : ""}
+          ${item.image ? `<img src="${item.image}" referrerpolicy="no-referrer" alt="preview" onerror="this.remove()" />` : ""}
           <div class="scrim-top"></div>
           <div class="scrim-bot"></div>
           <div class="ig-topbar">
@@ -73,6 +73,7 @@ function renderNews() {
         <div class="meta-row">
           <span class="chip" style="border-left:2px solid ${cat.color};color:#FFF">${item.category}</span>
           <span class="chip">${check}★ ${item.score}</span>
+          ${item.lang === "EN→ID" ? `<span class="chip">EN→ID</span>` : ""}
         </div>
 
         <div class="detail-only">
@@ -80,6 +81,7 @@ function renderNews() {
           <div class="actions">
             <a class="btn btn-primary" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">Kirim WA ↗</a>
             <a class="btn" href="${item.url}" target="_blank" rel="noopener">Artikel ↗</a>
+            ${item.image ? `<a class="btn" href="${item.image}" target="_blank" rel="noopener">Buka Gambar</a>` : ""}
             <a class="btn" href="${imgSearch}" target="_blank" rel="noopener">Cari Foto ↗</a>
             <button class="btn" onclick="copyText('cap-${idx}', this)">Copy Caption</button>
           </div>
