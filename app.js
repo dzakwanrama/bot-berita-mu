@@ -9,8 +9,8 @@ const CAT_ACCENT = {
 let allNews = [];
 let activeCat = "SEMUA";
 
-function formatHeadline(text) {
-  const words = text.trim().split(" ");
+function formatHeadline(text = "") {
+  const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length >= 5) {
     return `<strong>${words.slice(0, 3).join(" ")}</strong> <span class="light">${words.slice(3).join(" ")}</span>`;
   }
@@ -31,9 +31,9 @@ function renderNews() {
   const filtered = allNews.filter((item) => {
     const matchCat = activeCat === "SEMUA" || item.category === activeCat;
     const matchQ =
-      item.headline.toLowerCase().includes(q) ||
-      item.source.toLowerCase().includes(q) ||
-      item.title.toLowerCase().includes(q);
+      (item.headline || "").toLowerCase().includes(q) ||
+      (item.source || "").toLowerCase().includes(q) ||
+      (item.title || "").toLowerCase().includes(q);
     return matchCat && matchQ;
   });
 
@@ -45,11 +45,11 @@ function renderNews() {
   grid.innerHTML = filtered
     .map((item, idx) => {
       const cat = CAT_ACCENT[item.category] || { color: "#FFF", tag: "#BeritaHariIni" };
-      const check = item.score > 5 ? "✓ " : "";
+      const check = Number(item.score) > 5 ? "✓ " : "";
       const waText = encodeURIComponent(
         `*${check}[MU NEWSROOM - ${item.category}]*\n\n${item.headline}\nSumber: ${item.source}\nLink: ${item.url}\n\n${item.caption}`
       );
-      const imgSearch = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(item.title)}`;
+      const imgSearch = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(item.title || "")}`;
 
       return `
       <article class="card">
@@ -73,19 +73,17 @@ function renderNews() {
         <div class="meta-row">
           <span class="chip" style="border-left:2px solid ${cat.color};color:#FFF">${item.category}</span>
           <span class="chip">${check}★ ${item.score}</span>
-          ${item.lang === "EN→ID" ? `<span class="chip">EN→ID</span>` : ""}
         </div>
 
         <div class="detail-only">
-          <div class="alt-hl"><span>Headline Alternatif</span>${item.headlineAlt}</div>
+          <div class="alt-hl"><span>Headline Alternatif</span>${item.headlineAlt || "-"}</div>
           <div class="actions">
-            <a class="btn btn-primary" href="https://wa.me/?text=${waText}" target="_blank">Kirim WA ↗</a>
-            <a class="btn" href="${item.url}" target="_blank">Artikel ↗</a>
-            ${item.image ? `<a class="btn" href="${item.image}" target="_blank" download>Buka/Simpan Gambar</a>` : ""}
-            <a class="btn" href="${imgSearch}" target="_blank">Cari Foto ↗</a>
+            <a class="btn btn-primary" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">Kirim WA ↗</a>
+            <a class="btn" href="${item.url}" target="_blank" rel="noopener">Artikel ↗</a>
+            <a class="btn" href="${imgSearch}" target="_blank" rel="noopener">Cari Foto ↗</a>
             <button class="btn" onclick="copyText('cap-${idx}', this)">Copy Caption</button>
           </div>
-          <textarea id="cap-${idx}" class="caption-box">${item.caption}</textarea>
+          <textarea id="cap-${idx}" class="caption-box">${item.caption || ""}</textarea>
         </div>
       </article>`;
     })
