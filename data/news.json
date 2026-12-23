@@ -1,16 +1,16 @@
 {
-  "updatedAt": "23/12/2026 11:20",
+  "updatedAt": "23/12/2026 11:25",
   "items": [
     {
-      "title": "Contoh judul berita kampus",
-      "headline": "Contoh headline berita kampus hari ini",
-      "headlineAlt": "Alternatif headline berita kampus",
-      "caption": "Contoh caption IG...",
-      "source": "Kompas",
+      "title": "Update kampus dan tren anak muda hari ini",
+      "headline": "Anak kampus lagi ramai bahas ini",
+      "headlineAlt": "Rangkuman awal sebelum jadwal otomatis berikutnya",
+      "caption": "Anak kampus lagi ramai bahas ini\n\nData awal MU Newsroom sudah aktif. Jalankan workflow Auto Berita MU (JS) untuk menarik berita terbaru.\n\nSumber MU Newsroom\nFollow @mahasiswaumum.id buat update berita dan pop culture terbaru.\n\n#mahasiswaumum #kampus #beritahariini",
+      "source": "MU Newsroom",
       "category": "KAMPUS",
       "score": 6,
       "lang": "ID",
-      "url": "https://example.com",
+      "url": "https://github.com/dzakwanrama/bot-berita-mu",
       "image": ""
     }
   ]
