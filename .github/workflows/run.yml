@@ -34,6 +34,6 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add data/news.json data/thumbs
-          git commit -m "chore: update news and thumbs" || exit 0
+          git add data/news.json data/thumbs data/posted_threads.json
+          git commit -m "chore: update news, thumbs, and threads log" || exit 0
           git push
