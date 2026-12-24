@@ -324,6 +324,29 @@ async function main() {
   const finalItems = results.length ? results : existingItems;
   fs.writeFileSync(outPath, JSON.stringify({ updatedAt: nowWIB, items: finalItems }, null, 2));
 
+   // Baca riwayat link yang sudah pernah di-post ke Threads
+  const postedPath = path.join(dataDir, "posted_threads.json");
+  let postedUrls = [];
+  if (fs.existsSync(postedPath)) {
+    try {
+      postedUrls = JSON.parse(fs.readFileSync(postedPath, "utf8"));
+    } catch {}
+  }
+
+  // Cari 1 berita terbaru yang BELUM pernah di-post ke Threads
+  const freshForThreads = results.find((item) => !postedUrls.includes(item.url));
+
+  if (freshForThreads) {
+    const ok = await postToThreads(freshForThreads.threadsText);
+    if (ok) {
+      postedUrls.unshift(freshForThreads.url);
+      // Simpan maksimal 100 riwayat terakhir agar file tetap ringan
+      fs.writeFileSync(postedPath, JSON.stringify(postedUrls.slice(0, 100), null, 2));
+    }
+  } else {
+    console.log("Belum ada berita baru untuk di-post ke Threads.");
+  }
+
   // Auto-post 1 berita teratas ke Threads
   if (results[0]) {
     await postToThreads(results[0].threadsText);
