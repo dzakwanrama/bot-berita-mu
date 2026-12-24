@@ -4,9 +4,199 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fakta Harian — MU Newsroom</title>
+  <link rel="icon" href="logo.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .fact-wrap {
+      max-width: 820px;
+      margin: 1.5rem auto 3rem;
+    }
+    .fact-card {
+      padding: 1.25rem;
+      border-left: 4px solid #4ADE80;
+    }
+    .fact-img-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #111419;
+      border: 1px solid #262A32;
+      margin-bottom: 1rem;
+    }
+    .fact-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .fact-img-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      color: #9CA3AF;
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 1rem;
+    }
+    .fact-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+    .fact-counter {
+      font-size: 0.78rem;
+      color: #9CA3AF;
+      font-weight: 600;
+    }
+    .fact-title {
+      font-size: 1.45rem;
+      line-height: 1.35;
+      margin: 0 0 0.65rem 0;
+      color: #FFFFFF;
+    }
+    .fact-body {
+      color: #D4D4D8;
+      line-height: 1.68;
+      margin: 0 0 1rem 0;
+    }
+    .fact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+    .btn-wa-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ADE80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    .btn-ghost-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      background: #0E1013;
+      color: #E5E7EB;
+      border: 1px solid #323741;
+    }
+    .btn-ghost-link:hover {
+      border-color: #FFFFFF;
+    }
+    .history-section {
+      margin-top: 1.6rem;
+    }
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    .history-header h2 {
+      font-size: 1rem;
+      margin: 0;
+      color: #FFFFFF;
+    }
+    .btn-clear {
+      background: transparent;
+      border: 1px solid #323741;
+      color: #9CA3AF;
+      font-size: 0.75rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-clear:hover {
+      color: #F87171;
+      border-color: #F87171;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .history-item {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 0.85rem;
+      align-items: center;
+      background: #181B20;
+      border: 1px solid #262A32;
+      border-radius: 10px;
+      padding: 0.65rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .history-item:hover {
+      border-color: rgba(74, 222, 128, 0.6);
+      transform: translateY(-1px);
+    }
+    .history-thumb {
+      width: 92px;
+      height: 58px;
+      border-radius: 7px;
+      object-fit: cover;
+      background: #0E1013;
+      border: 1px solid #262A32;
+    }
+    .history-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.2rem;
+    }
+    .history-cat {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #4ADE80;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .history-time {
+      font-size: 0.68rem;
+      color: #9CA3AF;
+    }
+    .history-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #F3F4F6;
+      line-height: 1.35;
+    }
+    .history-empty {
+      color: #9CA3AF;
+      font-size: 0.84rem;
+      background: #181B20;
+      border: 1px dashed #323741;
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+    @media (max-width: 600px) {
+      .fact-title { font-size: 1.2rem; }
+      .history-item { grid-template-columns: 74px 1fr; }
+      .history-thumb { width: 74px; height: 48px; }
+    }
+  </style>
 </head>
 <body>
   <header class="mu-nav">
@@ -23,48 +213,238 @@
   </header>
 
   <main class="container">
-    <article class="card" style="max-width:760px;margin:1.5rem auto;padding:1.5rem;">
-      <div class="meta-row">
-        <span class="chip" id="fact-cat">SAINS & KAMPUS</span>
-      </div>
-      <h1 id="fact-title" style="font-size:1.4rem;margin-bottom:0.75rem;">Memuat fakta...</h1>
-      <p id="fact-body" style="color:#D4D4D8;line-height:1.65;margin-bottom:1rem;"></p>
-      <div class="actions">
-        <button class="btn btn-primary" id="btn-next-fact">Acak Fakta Lain</button>
-        <button class="btn" id="btn-copy-fact">Copy Caption IG</button>
-      </div>
-      <textarea id="fact-caption" class="caption-box" style="height:170px;"></textarea>
-    </article>
+    <section class="fact-wrap">
+      <article class="card fact-card">
+        <div class="fact-img-box" id="fact-img-box">
+          <img id="fact-img" src="" alt="Ilustrasi fakta" referrerpolicy="no-referrer" />
+        </div>
+
+        <div class="fact-meta">
+          <span class="chip" id="fact-cat">SAINS & KAMPUS</span>
+          <span class="fact-counter" id="fact-counter"></span>
+        </div>
+
+        <h1 id="fact-title" class="fact-title">Memuat fakta...</h1>
+        <p id="fact-body" class="fact-body"></p>
+
+        <div class="fact-actions">
+          <button class="btn btn-primary" id="btn-next-fact">Acak Fakta Lain</button>
+          <button class="btn" id="btn-copy-fact">Copy Caption IG</button>
+          <a class="btn-wa-link" id="btn-wa-fact" href="#" target="_blank" rel="noopener">Kirim WA ↗</a>
+          <a class="btn-ghost-link" id="btn-img-search" href="#" target="_blank" rel="noopener">Cari Foto ↗</a>
+        </div>
+
+        <textarea id="fact-caption" class="caption-box" style="height:175px;"></textarea>
+      </article>
+
+      <section class="history-section">
+        <div class="history-header">
+          <h2>Riwayat Fakta Sebelumnya (<span id="history-count">0</span>)</h2>
+          <button class="btn-clear" id="btn-clear-history">Hapus Riwayat</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </section>
+    </section>
   </main>
 
   <script>
     const FACTS = [
-      ["Sains & Kampus", "Otak tetap butuh energi meski kamu duduk diam", "Saat mikir keras ngerjain tugas atau skripsi, otak tetap memakai porsi energi yang besar. Wajar kalau habis belajar terasa lapar."],
-      ["Musik", "Efek earworm sering muncul pas lagi santai", "Lagu yang nyangkut di kepala sering muncul saat otak tidak fokus ke satu tugas berat, misalnya pas mandi atau mau tidur."],
-      ["Pop Culture", "Studio Ghibli terkenal tegas soal potongan film", "Di balik layar industri film, Studio Ghibli punya reputasi kuat menjaga keutuhan cerita dan visual karya mereka."],
-      ["Kampus", "Mencatat dengan tangan bantu daya ingat", "Menulis ulang poin kuliah dengan bahasa sendiri sering membuat konsep lebih gampang diingat dibanding sekadar menyalin mentah."]
+      {
+        id: "f1",
+        cat: "Sains & Kampus",
+        title: "Otak tetap butuh energi meski kamu duduk diam",
+        body: "Saat mikir keras ngerjain tugas atau skripsi, otak tetap memakai sekitar 20% energi tubuh. Wajar kalau habis belajar terasa lapar meski tidak banyak bergerak.",
+        image: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        id: "f2",
+        cat: "Musik",
+        title: "Efek earworm sering muncul pas lagi santai",
+        body: "Lagu yang terus nyangkut di kepala biasanya muncul saat otak berada dalam mode santai, seperti waktu mandi, naik motor, atau sebelum tidur.",
+        image: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        id: "f3",
+        cat: "Pop Culture",
+        title: "Studio Ghibli terkenal tegas soal potongan film",
+        body: "Produser Toshio Suzuki pernah mengirim katana asli ke Hollywood dengan pesan singkat 'No cuts' demi menjaga keutuhan cerita dan visual karya mereka.",
+        image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        id: "f4",
+        cat: "Kampus",
+        title: "Mencatat dengan tangan bantu daya ingat lebih kuat",
+        body: "Sejumlah riset psikologi kognitif menunjukkan menulis ulang poin kuliah dengan tangan memaksa otak merangkum informasi secara aktif sehingga lebih mudah diingat.",
+        image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        id: "f5",
+        cat: "Sejarah",
+        title: "Perpustakaan tertua yang masih aktif ada di Universitas Al-Qarawiyyin",
+        body: "Didirikan di Maroko sejak tahun 859 Masehi oleh Fatima al-Fihri, kampus dan perpustakaannya menjadi salah satu pusat ilmu tertua yang tercatat dalam sejarah.",
+        image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        id: "f6",
+        cat: "Sains",
+        title: "Suara keramaian stabil justru bikin sebagian orang cepat tidur",
+        body: "Fenomena ini dikenal sebagai efek masking suara. Suara latar yang konstan seperti kafe atau bus menutupi suara mendadak yang biasanya membangunkan otak.",
+        image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        id: "f7",
+        cat: "Film & Pop Culture",
+        title: "Film Look Back berdurasi di bawah 1 jam tapi tetap ngena",
+        body: "Adaptasi anime dari one-shot Tatsuki Fujimoto ini membuktikan durasi singkat sekitar 58 menit sudah cukup kuat untuk membangun emosi lewat komposisi visual.",
+        image: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        id: "f8",
+        cat: "Musik",
+        title: "Musisi kamar kini bisa menembus pendengar global tanpa label besar",
+        body: "Perubahan distribusi digital membuat lagu yang direkam dari kamar tidur bisa viral lintas negara berkat algoritma dan komunitas pendengar.",
+        image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=80"
+      }
     ];
-    let idx = new Date().getDate() % FACTS.length;
 
-    function renderFact() {
-      const [cat, title, body] = FACTS[idx];
-      document.getElementById("fact-cat").textContent = cat;
-      document.getElementById("fact-title").textContent = title;
-      document.getElementById("fact-body").textContent = body;
-      document.getElementById("fact-caption").value =
-        `${title}\n\n${body}\n\nFollow @mahasiswaumum.id buat fakta & berita seru tiap hari.\n\n#mahasiswaumum #faktamenarik #beritahariini`;
+    const STORAGE_KEY = "mu_fakta_history_v1";
+    const SEEN_KEY = "mu_fakta_seen_v1";
+
+    let historyLog = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let seenIds = JSON.parse(localStorage.getItem(SEEN_KEY) || "[]");
+    let currentFact = FACTS[new Date().getDate() % FACTS.length];
+
+    if (!seenIds.includes(currentFact.id)) {
+      seenIds.push(currentFact.id);
+      localStorage.setItem(SEEN_KEY, JSON.stringify(seenIds));
     }
 
-    document.getElementById("btn-next-fact").addEventListener("click", () => {
-      idx = (idx + 1) % FACTS.length;
-      renderFact();
-    });
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function renderFactImage(fact) {
+      const box = document.getElementById("fact-img-box");
+      box.innerHTML = "";
+      if (!fact.image) {
+        box.innerHTML = `<div class="fact-img-fallback">Gambar belum tersedia untuk fakta ini</div>`;
+        return;
+      }
+      const img = document.createElement("img");
+      img.src = fact.image;
+      img.alt = fact.title;
+      img.referrerPolicy = "no-referrer";
+      img.onerror = () => {
+        box.innerHTML = `<div class="fact-img-fallback">Gambar gagal dimuat<br><span style="font-size:0.76rem;color:#6B7280;">Klik tombol Cari Foto di bawah</span></div>`;
+      };
+      box.appendChild(img);
+    }
+
+    function renderFact(fact) {
+      currentFact = fact;
+      renderFactImage(fact);
+
+      document.getElementById("fact-cat").textContent = fact.cat;
+      document.getElementById("fact-title").textContent = fact.title;
+      document.getElementById("fact-body").textContent = fact.body;
+
+      const caption = `${fact.title}\n\n${fact.body}\n\nFollow @mahasiswaumum.id buat fakta dan berita seru tiap hari.\n\n#mahasiswaumum #faktamenarik #${fact.cat.toLowerCase().replace(/[^a-z]/g, "")}`;
+      document.getElementById("fact-caption").value = caption;
+      document.getElementById("btn-wa-fact").href = `https://wa.me/?text=${encodeURIComponent(caption)}`;
+      document.getElementById("btn-img-search").href = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(fact.title)}`;
+
+      document.getElementById("fact-counter").textContent = `Sudah tampil ${seenIds.length} dari ${FACTS.length} fakta`;
+    }
+
+    function pushToHistory(fact) {
+      const entry = {
+        ...fact,
+        viewedAt: formatTimeNow()
+      };
+      // Taruh paling atas, cegah duplikat berurutan
+      historyLog = historyLog.filter((item) => item.id !== fact.id);
+      historyLog.unshift(entry);
+      // Simpan maksimal 20 riwayat terakhir
+      if (historyLog.length > 20) historyLog = historyLog.slice(0, 20);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(historyLog));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const listEl = document.getElementById("history-list");
+      const countEl = document.getElementById("history-count");
+      countEl.textContent = historyLog.length;
+
+      if (!historyLog.length) {
+        listEl.innerHTML = `<div class="history-empty">Belum ada riwayat. Klik <strong>Acak Fakta Lain</strong> untuk melihat fakta baru — fakta sebelumnya akan otomatis tersimpan di sini.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      historyLog.forEach((item) => {
+        const el = document.createElement("div");
+        el.className = "history-item";
+        el.title = "Klik untuk membuka kembali fakta ini";
+        el.innerHTML = `
+          <img class="history-thumb" src="${item.image || ""}" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" />
+          <div>
+            <div class="history-meta">
+              <span class="history-cat">${item.cat}</span>
+              <span class="history-time">· dilihat pukul ${item.viewedAt}</span>
+            </div>
+            <div class="history-title">${item.title}</div>
+          </div>
+        `;
+        el.addEventListener("click", () => {
+          const prev = currentFact;
+          renderFact(item);
+          if (prev.id !== item.id) pushToHistory(prev);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        listEl.appendChild(el);
+      });
+    }
+
+    function pickRandomFact() {
+      // Cari fakta yang belum dilihat dan bukan yang sedang tampil
+      let pool = FACTS.filter((f) => !seenIds.includes(f.id) && f.id !== currentFact.id);
+
+      // Jika semua fakta sudah pernah tampil, reset putaran (tetap kecualikan fakta aktif)
+      if (pool.length === 0) {
+        seenIds = [currentFact.id];
+        pool = FACTS.filter((f) => f.id !== currentFact.id);
+      }
+
+      const nextFact = pool[Math.floor(Math.random() * pool.length)];
+
+      // Simpan fakta yang baru saja ditinggalkan ke log riwayat
+      pushToHistory(currentFact);
+
+      seenIds.push(nextFact.id);
+      localStorage.setItem(SEEN_KEY, JSON.stringify(seenIds));
+
+      renderFact(nextFact);
+    }
+
+    document.getElementById("btn-next-fact").addEventListener("click", pickRandomFact);
+
     document.getElementById("btn-copy-fact").addEventListener("click", (e) => {
       navigator.clipboard.writeText(document.getElementById("fact-caption").value);
       e.target.textContent = "Tersalin ✓";
       setTimeout(() => (e.target.textContent = "Copy Caption IG"), 1500);
     });
-    renderFact();
+
+    document.getElementById("btn-clear-history").addEventListener("click", () => {
+      historyLog = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+    });
+
+    renderFact(currentFact);
+    renderHistory();
   </script>
 </body>
 </html>
