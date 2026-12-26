@@ -69,6 +69,7 @@
       color: #D4D4D8;
       line-height: 1.68;
       margin: 0 0 1rem 0;
+      white-space: pre-line;
     }
     .fact-actions {
       display: flex;
@@ -229,12 +230,13 @@
 
         <div class="fact-actions">
           <button class="btn btn-primary" id="btn-next-fact">Acak Fakta Lain</button>
-          <button class="btn" id="btn-copy-fact">Copy Caption IG</button>
+          <button class="btn" id="btn-copy-fact">Copy Utas Threads</button>
+          <a class="btn-ghost-link" id="btn-threads-fact" href="#" target="_blank" rel="noopener">Post Threads ↗</a>
           <a class="btn-wa-link" id="btn-wa-fact" href="#" target="_blank" rel="noopener">Kirim WA ↗</a>
           <a class="btn-ghost-link" id="btn-img-search" href="#" target="_blank" rel="noopener">Cari Foto ↗</a>
         </div>
 
-        <textarea id="fact-caption" class="caption-box" style="height:175px;"></textarea>
+        <textarea id="fact-caption" class="caption-box" style="height:200px;"></textarea>
       </article>
 
       <section class="history-section">
@@ -252,57 +254,65 @@
       {
         id: "f1",
         cat: "Sains & Kampus",
-        title: "Otak tetap butuh energi meski kamu duduk diam",
-        body: "Saat mikir keras ngerjain tugas atau skripsi, otak tetap memakai sekitar 20% energi tubuh. Wajar kalau habis belajar terasa lapar meski tidak banyak bergerak.",
+        title: "Pantesan Habis Mikir Skripsi Bawaannya Lapar Terus",
+        body: "Ternyata meski cuma duduk diam depan laptop, otak kita tetap membakar sekitar 20% energi tubuh.\n\nJadi rasa lapar pas lagi fokus belajar atau ngerjain tugas itu bukan alasan doang, tapi emang nyata secara biologis.",
+        cta: "Kalau kamu biasanya paling gak tahan ngemil apa pas lagi deadline?",
         image: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1200&q=80"
       },
       {
         id: "f2",
         cat: "Musik",
-        title: "Efek earworm sering muncul pas lagi santai",
-        body: "Lagu yang terus nyangkut di kepala biasanya muncul saat otak berada dalam mode santai, seperti waktu mandi, naik motor, atau sebelum tidur.",
+        title: "Kenapa Lagu yang Nyangkut di Kepala Sering Muncul Pas Mandi?",
+        body: "Fenomena ini namanya earworm.\n\nAnehnya, lagu itu justru sering muter otomatis pas otak lagi mode santai—kayak waktu mandi, naik motor, atau sebelum tidur—bukan pas lagi sibuk.",
+        cta: "Lagu apa nih yang hari ini lagi muter terus di kepala kamu?",
         image: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80"
       },
       {
         id: "f3",
         cat: "Pop Culture",
-        title: "Studio Ghibli terkenal tegas soal potongan film",
-        body: "Produser Toshio Suzuki pernah mengirim katana asli ke Hollywood dengan pesan singkat 'No cuts' demi menjaga keutuhan cerita dan visual karya mereka.",
+        title: "Studio Ghibli Pernah Kirim Katana ke Hollywood Cuma Buat Bilang Ini",
+        body: "Dulu waktu film Princess Mononoke mau dipotong durasinya untuk pasar luar, produser Toshio Suzuki langsung kirim katana asli dengan pesan singkat: 'No cuts'.\n\nHasilnya? Filmnya tayang utuh tanpa dipotong sama sekali.",
+        cta: "Menurut kamu, film Ghibli mana yang visualnya paling gak pernah ngebosenin?",
         image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80"
       },
       {
         id: "f4",
         cat: "Kampus",
-        title: "Mencatat dengan tangan bantu daya ingat lebih kuat",
-        body: "Sejumlah riset psikologi kognitif menunjukkan menulis ulang poin kuliah dengan tangan memaksa otak merangkum informasi secara aktif sehingga lebih mudah diingat.",
+        title: "Catat di Kertas Ternyata Masih Menang Soal Daya Ingat",
+        body: "Riset psikologi kognitif nemuin kalau menulis ulang poin kuliah pakai tangan memaksa otak merangkum informasi secara aktif.\n\nBeda sama ngetik di laptop yang sering cuma nyalin mentah tanpa sempat dicerna.",
+        cta: "Kamu tim catat di buku atau tim full iPad/laptop nih?",
         image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80"
       },
       {
         id: "f5",
         cat: "Sejarah",
-        title: "Perpustakaan tertua yang masih aktif ada di Universitas Al-Qarawiyyin",
-        body: "Didirikan di Maroko sejak tahun 859 Masehi oleh Fatima al-Fihri, kampus dan perpustakaannya menjadi salah satu pusat ilmu tertua yang tercatat dalam sejarah.",
+        title: "Universitas Tertua yang Masih Aktif Ternyata Didirikan Seorang Perempuan",
+        body: "Namanya Universitas Al-Qarawiyyin di Maroko, berdiri sejak tahun 859 Masehi oleh Fatima al-Fihri.\n\nBukan cuma kampusnya, perpustakaannya juga masih terawat dan jadi salah satu pusat ilmu tertua di dunia.",
+        cta: "Jujur, kamu baru tahu fakta ini sekarang atau udah pernah denger?",
         image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80"
       },
       {
         id: "f6",
         cat: "Sains",
-        title: "Suara keramaian stabil justru bikin sebagian orang cepat tidur",
-        body: "Fenomena ini dikenal sebagai efek masking suara. Suara latar yang konstan seperti kafe atau bus menutupi suara mendadak yang biasanya membangunkan otak.",
+        title: "Kok Bisa Ada Orang yang Malah Pulas Pas Suasana Ramai?",
+        body: "Itu namanya efek masking suara.\n\nSuara latar yang stabil kayak dengungan bus atau obrolan kafe justru menutupi suara kaget yang biasanya bikin otak kebangun.",
+        cta: "Kamu tipe yang harus hening total buat tidur, atau malah butuh white noise?",
         image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80"
       },
       {
         id: "f7",
         cat: "Film & Pop Culture",
-        title: "Film Look Back berdurasi di bawah 1 jam tapi tetap ngena",
-        body: "Adaptasi anime dari one-shot Tatsuki Fujimoto ini membuktikan durasi singkat sekitar 58 menit sudah cukup kuat untuk membangun emosi lewat komposisi visual.",
+        title: "Gak Sampai 1 Jam, Tapi Film Look Back Tetap Sukses Bikin Sesak",
+        body: "Adaptasi one-shot Tatsuki Fujimoto ini cuma berdurasi sekitar 58 menit.\n\nTapi pacing, musik, dan diamnya karakter justru bikin emosinya lebih nempel daripada banyak film berdurasi dua jam.",
+        cta: "Ada rekomendasi film durasi pendek lain yang impact-nya sama kuatnya?",
         image: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1200&q=80"
       },
       {
         id: "f8",
         cat: "Musik",
-        title: "Musisi kamar kini bisa menembus pendengar global tanpa label besar",
-        body: "Perubahan distribusi digital membuat lagu yang direkam dari kamar tidur bisa viral lintas negara berkat algoritma dan komunitas pendengar.",
+        title: "Era Sekarang Musisi Kamar Bisa Tembus Global Tanpa Label Besar",
+        body: "Gara-gara distribusi digital dan algoritma, lagu yang direkam seadanya dari kamar tidur pun sekarang bisa tiba-tiba ramai didengar lintas negara.",
+        cta: "Siapa musisi indie favorit kamu yang pertama kali kamu temuin dari FYP/algoritma?",
         image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=80"
       }
     ];
@@ -343,6 +353,10 @@
       box.appendChild(img);
     }
 
+    function buildThreadsCaption(fact) {
+      return `${fact.title}\n\n${fact.body}\n\n${fact.cta}`;
+    }
+
     function renderFact(fact) {
       currentFact = fact;
       renderFactImage(fact);
@@ -351,8 +365,9 @@
       document.getElementById("fact-title").textContent = fact.title;
       document.getElementById("fact-body").textContent = fact.body;
 
-      const caption = `${fact.title}\n\n${fact.body}\n\nFollow @mahasiswaumum.id buat fakta dan berita seru tiap hari.\n\n#mahasiswaumum #faktamenarik #${fact.cat.toLowerCase().replace(/[^a-z]/g, "")}`;
+      const caption = buildThreadsCaption(fact);
       document.getElementById("fact-caption").value = caption;
+      document.getElementById("btn-threads-fact").href = `https://www.threads.net/intent/post?text=${encodeURIComponent(caption)}`;
       document.getElementById("btn-wa-fact").href = `https://wa.me/?text=${encodeURIComponent(caption)}`;
       document.getElementById("btn-img-search").href = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(fact.title)}`;
 
@@ -364,10 +379,8 @@
         ...fact,
         viewedAt: formatTimeNow()
       };
-      // Taruh paling atas, cegah duplikat berurutan
       historyLog = historyLog.filter((item) => item.id !== fact.id);
       historyLog.unshift(entry);
-      // Simpan maksimal 20 riwayat terakhir
       if (historyLog.length > 20) historyLog = historyLog.slice(0, 20);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(historyLog));
       renderHistory();
@@ -409,18 +422,13 @@
     }
 
     function pickRandomFact() {
-      // Cari fakta yang belum dilihat dan bukan yang sedang tampil
       let pool = FACTS.filter((f) => !seenIds.includes(f.id) && f.id !== currentFact.id);
-
-      // Jika semua fakta sudah pernah tampil, reset putaran (tetap kecualikan fakta aktif)
       if (pool.length === 0) {
         seenIds = [currentFact.id];
         pool = FACTS.filter((f) => f.id !== currentFact.id);
       }
 
       const nextFact = pool[Math.floor(Math.random() * pool.length)];
-
-      // Simpan fakta yang baru saja ditinggalkan ke log riwayat
       pushToHistory(currentFact);
 
       seenIds.push(nextFact.id);
@@ -434,7 +442,7 @@
     document.getElementById("btn-copy-fact").addEventListener("click", (e) => {
       navigator.clipboard.writeText(document.getElementById("fact-caption").value);
       e.target.textContent = "Tersalin ✓";
-      setTimeout(() => (e.target.textContent = "Copy Caption IG"), 1500);
+      setTimeout(() => (e.target.textContent = "Copy Utas Threads"), 1500);
     });
 
     document.getElementById("btn-clear-history").addEventListener("click", () => {
